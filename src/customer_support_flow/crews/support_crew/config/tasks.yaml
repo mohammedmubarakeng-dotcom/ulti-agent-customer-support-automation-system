@@ -1,0 +1,65 @@
+analyze_ticket_task:
+  description: >
+    Analyze the following customer support ticket and provide a structured assessment:
+
+    Ticket ID: {ticket_id}
+    Customer: {customer_name}
+    Subject: {subject}
+    Message: {message}
+
+    You must:
+    1. Perform sentiment analysis: classify as POSITIVE, NEUTRAL, or NEGATIVE
+    2. Extract the main issue/topic category (Billing, Technical, Account, Shipping, etc.)
+    3. Assess urgency level: HIGH (service down, data loss, financial impact), 
+       MEDIUM (significant inconvenience, time-sensitive), or LOW (general inquiry, minor issue)
+    4. Identify key entities: product names, error codes, order numbers, etc.
+    5. Provide a brief reasoning for your urgency classification
+
+    Return a structured JSON object with fields: sentiment, sentiment_score, 
+    urgency, category, key_entities, reasoning, requires_hitl
+  expected_output: >
+    A JSON object containing: sentiment (str), sentiment_score (float -1 to 1),
+    urgency (str: High/Medium/Low), category (str), key_entities (list),
+    reasoning (str), requires_hitl (bool - true if negative sentiment OR High urgency)
+
+retrieve_knowledge_task:
+  description: >
+    Using the ticket analysis results and the original customer message, search
+    the knowledge base to find relevant answers and context.
+
+    Original message: {message}
+    Ticket category: Use the category identified in the previous analysis.
+
+    Search for:
+    1. Direct answers to the customer's question
+    2. Relevant policies or procedures
+    3. Troubleshooting steps if applicable
+    4. Escalation procedures if no direct answer exists
+
+    Retrieve the top 3 most relevant knowledge base entries.
+  expected_output: >
+    A structured response containing: relevant_docs (list of retrieved passages),
+    confidence_score (float 0-1), has_direct_answer (bool), 
+    recommended_resolution (str), escalation_needed (bool)
+
+draft_response_task:
+  description: >
+    Create a professional customer support response using the sentiment analysis
+    and knowledge base results. Then mock-log this to the ticketing system.
+
+    Ticket ID: {ticket_id}
+    Customer Name: {customer_name}
+    
+    Use the outputs from previous tasks to:
+    1. Draft a response that matches the customer's emotional tone (more empathetic
+       if negative sentiment, professional and concise otherwise)
+    2. Include the relevant information from the knowledge base
+    3. Add appropriate next steps or escalation if needed
+    4. Mock an API call to log: "Draft response created for ticket #{ticket_id}"
+    5. Format the draft professionally with greeting, body, and closing
+
+    The response should feel human, warm, and genuinely helpful — not templated.
+  expected_output: >
+    A complete customer response draft with: subject_line (str), 
+    response_body (str), internal_notes (str), zendesk_log_status (str),
+    ticket_update_payload (dict)

@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "customer-support-flow"
+version = "0.1.0"
+description = "Customer Support Optimization Crew using CrewAI Flow with HITL"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "crewai[tools]>=1.14.1",
+    "python-dotenv>=1.0.0",
+    "rich>=13.7.0",
+    "pydantic>=2.0.0",
+    "chromadb>=0.5.0",
+    "sentence-transformers>=3.0.0",
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.30.0",
+    "httpx>=0.27.0",
+]
+
+[project.scripts]
+support-crew = "customer_support_flow.main:main"
+support-api  = "customer_support_flow.dashboard_api:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/customer_support_flow"]
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+]
